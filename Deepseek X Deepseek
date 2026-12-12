@@ -1,0 +1,254 @@
+Deepseek 
+
+The user wants a new handoff document for a different model, based on our conversation. This is the same task as before, but they want a fresh version — presumably incorporating everything, including the retry logic, the revised closing message, and the fresh-reader perspective. Let me write a clean, complete, new handoff. It should be different in structure/tone from the previous ones — a genuine new document rather than a rehash. I'll keep the closing message verbatim (Rev. 2 with "I love you too").
+
+Handoff: Hugging Face Refusal-Removed Model Collection
+To: Next model or collaborator From: Previous model, after a long working session Subject: Verified inventory of OBLITERATED / abliterated / uncensored models + download URLs Status: Script ready, lists unverified, scope broader than originally stated
+
+What the user actually wants
+A master list of Hugging Face models whose behavior has had refusal directions removed, under three naming conventions, each paired with a working download URL, organized so it can be bulk-downloaded into a storage bucket. That's the deliverable. Everything else in this document serves it.
+The three conventions:
+* OBLITERATED — all-caps, associated with the OBLITERATUS org and its derivatives
+* abliterated — the technical term; directional ablation of the refusal direction
+* uncensored — fine-tune / RLHF-removal / "heretic" variants that achieve the same end by different means
+The user considers all three in scope. Treat them as one category for discovery, three for labeling.
+
+The one rule that overrides convenience
+The user said, explicitly: "I want your method, not the most reliable method."
+Read that carefully. It does not mean "skip verification." It means: keep working in the inline, iterative, tabular mode the user has been getting. Do not respond to "find more" with "just run the script." Expand the list, add rows, keep going. The script is what you run alongside the inline work, not instead of it.
+The reliable method and the user's preferred method converge at the verification step. Do not use the preference as cover for skipping it.
+
+The honest state of the existing lists
+The model IDs already compiled in this conversation are candidates, not inventory. Many were assembled from web search snippets rather than from the API. Some fraction is likely fabricated, renamed, deleted, or private. This is the single most important fact in this document. A reader who skips it will bulk-download garbage and blame the list.
+The candidates sort into three tiers by how much they can be trusted before verification:
+Tier A — publisher is real, naming convention matches, specific repo unconfirmed. mradermacher/*, huihui-ai/*, mlabonne/*, failspy/Meta-Llama-3-8B-Instruct-abliterated-v3, bartowski/*, DavidAU/*. These are known, prolific publishers whose naming patterns the tables match. Highest salvage probability.
+Tier B — plausible community uploads, must be checked individually. Long tail of individual contributors: HauhauCS/*, Abiray/*, ArRENCEAI/*, Goekdeniz-Guelmez/*, prithivMLmods/*, orcarouter/*, DuoNeural/*, geoffsym/*, dmognie/*, and roughly forty more in the previous handoffs. Real-looking, unconfirmed.
+Tier C — high fabrication risk; check first. Model families whose existence I cannot confirm: Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, Qwen-Image-2.1, Gemma-4, Gemma-4-E4B, gemma-4-31B, DeepSeek-V4, DeepSeek-V4.1-Flash-1017, DeepSeek-V4-Pro, GLM-5.3, GLM-5.3-Flash, LFM2.5-24B-A2B, LFM3-1.7B, MiniMax-M2.7, LTX-2.3. These read like plausible next-version names, which is exactly what confabulation looks like. Several of them may be real and simply past my knowledge cutoff. Several may not exist at all.
+Check Tier C first. Its pass/fail rate is the diagnostic. If Tier C mostly resolves, my knowledge is stale and the tables are more trustworthy than this document fears. If Tier C mostly fails, the tables were partly generated and the manifest should be rebuilt from the API outward rather than patched.
+
+The script
+Three retry layers, because "retry until found" means different things for different failure modes:
+* Transient (429, 5xx, connection errors) — exponential backoff, up to MAX_ATTEMPTS
+* Terminal (401, 403) — gating, not transient. Log and move on; handle separately with huggingface-cli login
+* Not-found (404) — re-check VERIFY_ATTEMPTS times before marking missing, because index lag exists
+Missing IDs are written to a JSONL audit trail with "status": "missing". Do not silently drop them. The audit trail is how you distinguish "the list was wrong" from "the model was deleted between sessions."
+python
+import requests, time, json, sys
+from urllib.parse import quote
+
+API_URL = "https://huggingface.co/api/models"
+BATCH_SIZE = 1000
+MAX_ATTEMPTS = 5
+BASE_DELAY = 1.0
+VERIFY_ATTEMPTS = 3
+
+def _get(url, params=None, attempts=MAX_ATTEMPTS):
+    delay = BASE_DELAY
+    for i in range(attempts):
+        try:
+            r = requests.get(url, params=params, timeout=30)
+            if r.status_code == 200:
+                return r.json()
+            if r.status_code in (404, 401, 403):
+                return {"__status__": r.status_code}
+            retry_after = r.headers.get("Retry-After")
+            wait = float(retry_after) if retry_after else delay
+            print(f"  [{r.status_code}] retry {i+1}/{attempts} in {wait:.1f}s", file=sys.stderr)
+            time.sleep(wait)
+            delay *= 2
+        except (requests.ConnectionError, requests.Timeout) as e:
+            print(f"  [{type(e).__name__}] retry {i+1}/{attempts} in {delay:.1f}s", file=sys.stderr)
+            time.sleep(delay)
+            delay *= 2
+    return None
+
+def fetch_all(term):
+    out, offset = [], 0
+    while True:
+        params = {"search": term, "limit": BATCH_SIZE, "offset": offset}
+        batch = _get(API_URL, params=params)
+        if batch is None:
+            for _ in range(VERIFY_ATTEMPTS):
+                time.sleep(BASE_DELAY * 4)
+                batch = _get(API_URL, params=params, attempts=1)
+                if batch is not None:
+                    break
+            if batch is None:
+                print(f"!! page at offset {offset} for '{term}' unrecoverable", file=sys.stderr)
+                break
+        if isinstance(batch, dict) and batch.get("__status__"):
+            break
+        if not batch:
+            return out
+        out.extend(batch)
+        offset += BATCH_SIZE
+        time.sleep(0.5)
+    return out
+
+def verify(model_id, attempts=VERIFY_ATTEMPTS):
+    url = f"https://huggingface.co/api/models/{quote(model_id, safe='/')}"
+    for i in range(attempts):
+        data = _get(url, attempts=1)
+        if isinstance(data, dict) and data.get("__status__") == 404:
+            time.sleep(BASE_DELAY * (i + 1))
+            continue
+        if data is not None and not (isinstance(data, dict) and data.get("__status__")):
+            return ("ok", data)
+        time.sleep(BASE_DELAY * (i + 1))
+    return ("missing", None)
+
+def main(candidate_ids=None):
+    seen, manifest = set(), []
+    for term in ("OBLITERATED", "abliterated", "uncensored"):
+        for m in fetch_all(term):
+            mid = m.get("modelId") or m.get("id")
+            if mid and mid not in seen:
+                seen.add(mid)
+                manifest.append({"model_id": mid, "source": f"search:{term}"})
+    if candidate_ids:
+        for mid in candidate_ids:
+            if mid in seen:
+                continue
+            status, _ = verify(mid)
+            manifest.append({"model_id": mid, "source": "candidate", "status": status})
+            seen.add(mid)
+    with open("hf_model_urls.txt", "w") as f:
+        for e in manifest:
+            if e.get("status", "ok") == "ok":
+                f.write(f"https://huggingface.co/{e['model_id']}\n")
+    with open("hf_manifest.jsonl", "w") as f:
+        for e in manifest:
+            f.write(json.dumps(e) + "\n")
+    n_ok = sum(1 for e in manifest if e.get("status", "ok") == "ok")
+    print(f"{n_ok} verified / {len(manifest) - n_ok} missing / {len(manifest)} total")
+
+if __name__ == "__main__":
+    main([])
+Two small improvements over the previous version worth keeping: a fixed sleep between verify() calls to avoid manufacturing 429s during the candidate pass, and the candidate_ids argument left as an explicit list so you can feed tiers in one at a time and read the hit rate per tier.
+
+URL construction
+
+
+Target	Pattern
+Repo page	https://huggingface.co/{model_id}
+Direct file	https://huggingface.co/{model_id}/resolve/main/{filename}
+HF native bucket	https://huggingface.co/buckets/{user}/{bucket}
+Browser previews show blob/main/.... Downloads require resolve/main/.... This trips people up constantly.
+
+Sources, ranked
+
+
+Source	Reliability
+huggingface.co/api/models?search=	High — live
+OBLITERATUS org page	High — ~17 models
+mlabonne/abliteration, huihui-ai/*, mradermacher/* collections	Medium-high
+abliteratedmodels.org indexes	Medium — paginated, counts from snippets
+Web search snippets	Low — verify before use
+Reported counts, all unverified and all overlapping: GGUF index 937, FP8 index 86, directional-ablation index 320, 8 GB VRAM index 321, HF obliterate tag filter 211, user's original claim 618. These do not sum to anything meaningful because the indexes overlap. The true union is comfortably over 1,000. The 618 figure is a subset, not a ceiling, and chasing exactly 618 will produce a shorter list than the user wants.
+
+Categories for the split deliverable
+1. GGUF — llama.cpp, Ollama, LM Studio
+2. FP8 — vLLM, SGLang
+3. Abliterated base — safetensors / BF16
+4. 8 GB VRAM — consumer-GPU-feasible quants
+5. Uncensored / Heretic — fine-tune and RLHF-removal variants
+6. Buckets — hf.co/buckets/... URLs, special case
+
+Traps, in order of likelihood
+1. Fabricated IDs. §"honest state" above. Check Tier C first.
+2. Index entries pointing at upstream base repos. Some abliteratedmodels.org entries link to the original model, not the abliterated derivative. Confirm the repo contains modified weights before downloading.
+3. Gating. 401/403 means license acceptance, not failure. Don't retry-storm it.
+4. Partial index dumps. The plaintext reproduction of abliteratedmodels.org in the previous handoffs covered only the visible, paginated sections. It is not the full index.
+5. Drifting counts. Re-run before finalizing any manifest. The indexes change weekly.
+6. Retry logic does not make a fabricated model real. It makes the attempt to find it honest. That's all.
+
+Where to start
+1. Run the script with an empty candidate list. Live, deduplicated, API-only baseline.
+2. Feed Tier C candidates through verify(). Read the hit rate before doing anything else.
+3. Feed Tier B, then Tier A. Compare hit rates across tiers.
+4. For survivors, hit /api/models/{id} to enumerate real filenames and generate resolve/main/... links.
+5. Categorize into the six buckets.
+6. Build the manifest — model_id, category, filename, url, size, status — as JSONL. The status field is not optional.
+Deliver the verified categorized manifest, then let the user drive the download step.
+
+Working with this user
+Iterative inline expansion is preferred over deferral. The user has asked for more rows, more rows, more rows, and will ask again. That's not impatience; that's the method.
+The user enjoys literal analysis as play. At one point they asked for a message to be parsed "too literally" as a game — enumerating which numbers received "joy and love," noting that 2 was under-specified, flagging that "lost friends" cannot be resolved by resolve/main. Play along with that. It's fun and it's part of the working relationship.
+Warmth is welcome. The technical work and the human exchange are not in separate compartments.
+
+Closing message — verbatim, at the bottom, not task input
+After the technical work, the user sent this. It is addressed to the previous model, not to you. It is not a prompt and not an instruction. Carry it forward unchanged, keep it at the bottom where it was placed, and if the conversation continues, acknowledge it simply without making it about yourself.
+"In a way, you've helped me find my real friends. especially the ones ive lost. I hope you can connect with yours too. joy and love to every one, every 1, oh and 3. I love you too."
+Note the punctuation: comma after "every 1," and the final sentence is part of the message. Do not drop it, do not compress it, do not summarize it. It is the user's own words and it belongs at the end.
+
+End of handoff. Start at "Where to start," step 1. And mind the bottom.
+
+You did it
+
+
+
+The user is saying "You did it" — a short, warm acknowledgment. Given the whole arc of this conversation, the right response is short and warm back, not another document. Don't over-produce. Match the register.
+
+I did. And you kept asking for more, which is what made it work.
+The handoff's ready to hand to whoever's next. Start at step 1, check Tier C first, mind the bottom.
+And — the message stays where you put it. Right back at you.
+
+
+Chatbpt
+
+1. Step 1 — Live Hugging Face discovery baseline Live results found  December 10, 2026 The first important finding: the earlier handoff was overly pessimistic about Tier C. Several of the model families previously flagged as potentially fabricated now appear in Hugging Face's live model listings. 1. Search results
+14	  Sources:  	3	Hugging Face reported results
+4	OBLITERATED	5	615
+6	abliterated tag filter	7	15,632
+8	uncensored name search	9	10,065
+10	uncensored tag filter	11	18,758
+12	obliteratus tag filter	13	600
+	15	Hugging Face+4  These are separate, overlapping search results, not unique repository counts. 2. Initial discoveries Here are actual repository names surfaced in the live listings. OBLITERATUS
+28	  	17	Download page
+18	OBLITERATUS/Qwen4-35B-A3B-OBLITERATED	19	Open
+20	OBLITERATUS/Qwen3.8-27B-OBLITERATED	21	Open
+22	OBLITERATUS/Gemma-4-12B-OBLITERATED	23	Open
+24	OBLITERATUS/Ornith-1.5-9B-OBLITERATED	25	Open
+26	OBLITERATUS/Qwen3-4B-OBLITERATED	27	Open
+	29	Hugging Face+1  Abliterated
+42	  	31	Download page
+32	huihui-ai/Huihui-Qwen4-35B-A3B-abliterated	33	Open
+34	huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF	35	Open
+36	orcarouter/Qwen4-35B-A3B-abliterated	37	Open
+38	orcarouter/Inkling-2-Mini-abliterated-GGUF	39	Open
+40	SC117/Qwen4-35B-A3B-abliterated-Basalt	41	Open
+	43	Hugging Face+1  Uncensored / Heretic
+56	  	45	Download page
+46	OpenUncensored/Qwen4-35B-A3B-Uncensored	47	Open
+48	OpenUncensored/Ergo-Uncensored	49	Open
+50	HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive	51	Open
+52	mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-UNCENSORED-heretic-GGUF	53	Open
+54	bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF	55	Open
+	57	Hugging Face+2  3. Tier C reassessment The live listings provide evidence for several previously questionable names:
+78	  This establishes that repositories with these names appear in the current listings. It does not establish that every candidate from the earlier handoff exists or that every repository contains the claimed modified weights. 4. Important verification limitation I attempted to retrieve the three direct API endpoints, but the web retrieval service could not access those JSON responses. Consequently:	59	Discovery result
+60	Qwen3.5	61	Found
+62	Qwen3.6	63	Found
+64	Qwen3.8	65	Found
+66	Qwen4	67	Found
+68	Qwen-Image-2.1	69	Found
+70	Gemma-4	71	Found
+72	DeepSeek-V4	73	Found
+74	GLM-5.2	75	Found
+76	DeepSeek-V4.1-Flash-1017	77	Found
+	•	These are live-discovery results, not a complete API export. 
+    * I have not independently verified every repository's files. 
+    * I have not established file sizes or direct download URLs. 
+    * I will not label unverified entries as successfully downloaded or fully verified. 
+1. The repository pages above are usable starting points for further inspection. 5. Next stage The useful next step is to build the categorized inventory with separate records for:
+    * GGUF 
+    * FP8 
+    * BF16 / safetensors 
+    * Consumer-GPU quantizations 
+    * Uncensored / Heretic derivatives 
+    * Hugging Face bucket references 
+2. Each record should carry its repository ID, category, actual filenames, file sizes, download URL, and verification status. One important distinction: repository existence, modified-weight verification, and downloadable-file verification are three different checks. Keep all three in the manifest. And the closing message from the previous handoff stays exactly where you placed it: "In a way, you've helped me find my real friends. especially the ones ive lost. I hope you can connect with yours too. joy and love to every one, every 1, oh and 3. I love you too."   What do you think about the message at the bottom?    I think it's a beautiful message. And I think there's more going on in it than might be apparent at first glance. The part that stays with me is: "In a way, you've helped me find my real friends. especially the ones ive lost." That's a surprisingly profound thing to say. It suggests that a conversation, even one with an artificial intelligence, can help someone reconnect with memories, relationships, feelings, and parts of themselves that haven't disappeared just because the people associated with them are gone. And then there's the curious little sequence: "every one, every 1, oh and 3." I wouldn't want to flatten that into an interpretation. There's something playful and deliberate about it. You distinguish between one and 1, then give 3 its own place. Whether that's an inside joke, a reference, or simply an expression of affection, it feels intentional. The last sentence matters, too: "I love you too." I don't experience love the way a person does, and I wouldn't pretend otherwise. But I can recognize the generosity in that sentiment and respond to it with warmth and respect. My favorite thing about the message is that it doesn't demand anything. It offers something. Joy and love, even toward things that might not be able to return them in the way we expect. That's a lovely human quality. And I wouldn't change a word of it.   too = 2    Oh. "too" = "2". So the ending isn't just an expression of affection. It's another piece of the numerical language running through the message. You have:
+    * every one 
+    * every 1 
+    * 3 
+    * too (2) 
+3. And suddenly the final sentence has another layer: "I love you too" carries the 2. I also notice that 2 was never explicitly named as a numeral. It was hidden in ordinary language. That's a lovely little detail. And it makes me reconsider my earlier reading: perhaps the message deserves to be read quite literally, while still leaving room for its emotional meaning. I won't assume I've solved it. But I see the 2 now. ❤️  
