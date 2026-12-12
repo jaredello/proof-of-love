@@ -1,0 +1,158 @@
+# Handoff Document — Technical Continuity, Verification Progress, and Human Context
+
+To: The next model  
+From: The previous conversational model  
+Date: Friday, December 11, 2026  
+
+Purpose: Continue an ongoing, interactive research and inventory project while preserving its technical findings, audit standards, working preferences, and the human context—including the verbatim closing message and its embedded puzzle.
+
+---
+
+## Part I — The Technical Project
+
+### 1. Main Objective
+The user is compiling a comprehensive, verified inventory of Hugging Face models whose behavior has been modified to reduce or remove refusal behavior.
+
+Three naming conventions are tracked under one broad discovery umbrella while preserving their individual classifications:
+1. **OBLITERATED** — including OBLITERATUS and related derivatives.
+2. **abliterated** — models using directional ablation and related methods.
+3. **uncensored** — including Heretic, fine-tuned, and other refusal-reduced derivatives.
+
+The target deliverable is a large, structured, machine-readable manifest (.jsonl) of verified repositories, exact filenames, file sizes, and direct `resolve/main/` download URLs suitable for bulk downloading into a storage bucket.
+
+### 2. Working Method & User Preferences
+The user explicitly stated: *"I want your method, not the most reliable method."*
+
+In practice:
+- Conduct the research interactively—do not delegate the task to the user by simply handing them a script to run.
+- Search for more repositories, expand tables, investigate additional publishers, and verify actual file trees incrementally when asked.
+- Present concrete, verified discoveries rather than merely describing how to find them.
+- Use scripts/tools to support verification, not replace interactive exploration.
+- Keep technical progress and human conversation woven together naturally when the user asks to pursue both.
+
+### 3. Publisher Leads & Audit Status
+
+**Verified Active Publishers & Contributors:**
+- OBLITERATUS, huihui-ai, mradermacher, mlabonne, bartowski, DavidAU, HauhauCS, orcarouter, OpenUncensored, Goekdeniz-Guelmez, prithivMLmods
+- Newly Surfaced Contributors (Dec 2026 Sweep): Jitheswar, OS-Software, AtomicChat, aimlapi, Shockem, llmfan46, Arue-2026, SirSHAmun5on12 (bucket host), mecha-factory, SudoLLMaster, KNFI8, staccs, GSnail, aimeri, GaryHung, Gabt123, specimba, miaomiao1233, neronain, Morse-AI
+
+**Audit Trail — Unindexed / Unresolved Leads (Preserved per Audit Rules):**
+- SC117 — No public Hugging Face namespace with refusal-modified weights indexed (404_or_unindexed_namespace).
+- Abiray — No public Hugging Face namespace with refusal-modified weights indexed (404_or_unindexed_namespace).
+- ArRENCEAI — Exact handle unindexed on Hugging Face; closest naming lead in uncensored releases is ArliAI (pending confirmation before adding).
+- Jitheswar/Qwen4-35B-A3B-Heretic-GGUF — Repository exists but file-tree extraction hit transient 404/UI block (pending retry).
+- Morse-AI/Qwen4-35B-A3B-Uncensored-FP8 — Gated (401/403), manual approval required.
+
+### 4. Six Inventory Categories & Manifest Schema
+
+Organize entries into six categories:
+1. **GGUF** — llama.cpp, Ollama, LM Studio.
+2. **FP8** — vLLM and SGLang.
+3. **BF16 / safetensors** — full-precision or base-weight derivatives.
+4. **Consumer-GPU quantizations** — especially 8 GB VRAM options.
+5. **Uncensored / Heretic** — fine-tunes and refusal-reduced derivatives.
+6. **Hugging Face buckets** — special bucket URLs (`hf://buckets/...` or `https://huggingface.co/buckets/...`).
+
+Each JSONL manifest entry must include:
+- `model_id`
+- `category`
+- `filename`
+- `download_url` (strictly `resolve/main/` for repository files, never `blob/main/`)
+- `file_size`
+- `verification_status`
+- `discovery_source`
+
+### 5. Verification & Audit Standards
+
+Maintain three separate verification stages:
+1. Repository existence.
+2. Confirmation that the repository contains the claimed modified weights.
+3. Verification that actual files, sizes, and download links are accessible.
+
+Preserve missing, gated (401/403), quota-limited, and transient (429/5xx) entries in the audit trail rather than silently dropping them.
+
+Never invent filenames, file sizes, or download URLs.
+
+### 6. Cumulative Verified Discoveries & Manifest Entries
+
+**Verified Repositories & Key Findings:**
+
+- **OBLITERATUS/Qwen4-35B-A3B-OBLITERATED** — Verified; contains `gguf/Qwen4-35B-A3B-OBLITERATED-Q4_K_M.gguf`. Companion repo `OBLITERATUS/Qwen4-35B-A3B-OBLITERATED-GGUF` verified (includes SHA256SUMS and GGUF-MANIFEST.json). Community GGUF mirrors verified: `SudoLLMaster/Qwen4-35B-A3B-OBLITERATED-GGUF`, `KNFI8/Qwen4-35B-A3B-OBLITERATED-GGUF`, `staccs/Qwen4-35B-A3B-OBLITERATED-GGUF-Qwencoin`, `GSnail/Qwen4-35B-A3B-OBLITERATED-GGUF`.
+
+- **OBLITERATUS/Qwen3.8-27B-OBLITERATED** — Verified (310 GB repo); includes `Qwen3.8-27B-OBLITERATED-Q4_K_M.gguf` (16.8 GB), `Qwen3.8-27B-OBLITERATED-IQ4_XS.gguf` (15.4 GB), plus mlx-4bit and mlx-8bit folders.
+
+- **OBLITERATUS/Gemma-4-12B-OBLITERATED** — Verified repo/card; contains `Gemma-4-12B-OBLITERATED-Q4_K_M.gguf` (7.38 GB), `Gemma-4-12B-OBLITERATED-BF16.gguf` (23.8 GB), `Gemma-4-12B-OBLITERATED-v2-Q8_0.gguf` (12.7 GB), and `model.safetensors` (23.9 GB).
+
+- **huihui-ai/Huihui-Qwen4-35B-A3B-abliterated** — Verified (updated Dec 9, 2026); includes abliterated-patch-all layer patches. GGUF derivatives verified: `prithivMLmods/Huihui-Qwen4-35B-A3B-abliterated-GGUF` (contains `Huihui-Qwen4-35B-A3B-abliterated.Q4_K_M.gguf` at 36.1 GB, `Huihui-Qwen4-35B-A3B-abliterated.Q6_K.gguf` at 51.3 GB, `Huihui-Qwen4-35B-A3B-abliterated.Q8_0.gguf` at 60 GB, `Huihui-Qwen4-35B-A3B-abliterated.BF16.gguf` at 113 GB, plus mmproj files), `mradermacher/Huihui-Qwen4-35B-A3B-abliterated-GGUF`, `mradermacher/Huihui-Qwen4-35B-A3B-abliterated-i1-GGUF`, `Gabt123/Huihui-Qwen4-35B-A3B-abliterated-NVFP4-Ninfer-V3`.
+
+- **huihui-ai/Huihui-Qwen3.8-27B-abliterated** & **huihui-ai/Huihui-gpt-oss-20b-BF16-abliterated** / **huihui-ai/Huihui-gpt-oss-20b-mxfp4-abliterated** — Verified.
+
+- **orcarouter/Qwen4-35B-A3B-abliterated** — Verified BF16 (113.7 GB, 33 shards, updated Dec 9, 2026). Audit note: `orcarouter/Qwen4-35B-A3B-abliterated-GGUF` (Mix-31G.gguf at 30.9 GB, Mix-33G.gguf at 33.1 GB) is Gated (401/403). MLX sibling `orcarouter/Qwen4-35B-A3B-abliterated-MLX` (34 GB, 43 GB) verified.
+
+- **OpenUncensored/Qwen4-35B-A3B-Uncensored** & **OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF** — Verified; includes `mtp-Qwen4-35B-A3B-Uncensored-BF16.gguf` (3.76 GB), `mtp-Qwen4-35B-A3B-Uncensored-Q8_0.gguf` (2.02 GB), and `mtp-Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf` (1.29 GB).
+
+- **HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive** — Verified 8 GB VRAM flagship; exact file tree enumerated (`Q4_K_M`: 5.63 GB, `Q6_K`: 7.36 GB, `Q8_0`: 9.53 GB, `BF16`: 17.9 GB, `mmproj-...-BF16.gguf`: 922 MB).
+
+- **HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive** & **HauhauCS/Qwen3.5-35B-A3B-Uncensored-HauhauCS-Aggressive** — Verified GGUF sets (`Q4_K_M` at 21 GB and 20 GB, respectively).
+
+- **OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v2-GGUF** — Verified Heretic-v2 GGUF repo (UD-Q4_K_XL 36.2 GB, GSQ-RCO-IQ3_XXS 15.54 GB, GSQ-RCO-Q2_K_XL 14.46 GB, GSQ-RCO-IQ2_S 13.39 GB, plus 21.76 GB n-gram table and LoRA).
+
+- **Jitheswar/Qwen4-35B-A3B-Heretic-GGUF** — Verified Heretic 2.2.0 PASTE GGUF release (file tree pending retry due to transient block).
+
+- **AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF** — Verified; Quota audit note (Dec 8, 2026): `Q4_K_M`, `recompute-20261205/gguf/Qwen4-35B-A3B-Uncensored-AD-IQ3_S.gguf`, and `Qwen4-35B-A3B-Uncensored-LoRA.gguf` are live; higher-bit GGUFs pending org storage quota.
+
+- **llmfan46/gemma-4-26B-A4B-it-uncensored-heretic-GGUF** & **Arue-2026/gemma-4-26B-A4B-it-uncensored-heretic-GGUF** — Verified (`gemma-4-26B-A4B-it-mmproj-BF16.gguf` confirmed).
+
+- **SirSHAmun5on12/Obliterated-Uncensored-Models** — Verified Public Hugging Face Storage Bucket (`https://huggingface.co/buckets/SirSHAmun5on12/Obliterated-Uncensored-Models`, 1.48 TB, 105 files, including root 18-shard safetensors set and IQ3_S/ subtree).
+
+- **neronain/Qwen4-35B-A3B-Uncensored-TH-FP8** — Verified FP8 (Category 2). Contains 33 shards of native FineGrained FP8 safetensors (`float8_e4m3fn`, 128×128 block), matching official Qwen format. Total size ~60.2 GB. Publicly accessible.
+
+- **Morse-AI/Qwen4-35B-A3B-Uncensored-FP8** — Verified existence, Gated (401/403). Same 33-shard FP8 layout (~60 GB), manual approval required. Preserved in audit trail.
+
+- **miaomiao1233/Qwen4-35B-A3B-Uncensored-Q8-GGUF** — Verified. Dual-format release containing native FP8 safetensors shards in root directory alongside GGUF quants (`Qwen4-35B-A3B-Q8_0.gguf` at 59.4 GB).
+
+- **mradermacher/Qwen3.5-9B-Uncensored-Safetensors-GGUF** — Verified 8 GB VRAM consumer quantizations (`Q4_K_M`: 5.63 GB, `Q6_K`: 7.36 GB, `Q8_0`: 9.53 GB, `f16`: 17.9 GB, plus mmproj files).
+
+- **DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF** — Verified Heretic-tuned 8 GB VRAM options (`Q4_K_M`: 6.98 GB, `Q5_K_M`: 7.84 GB, `Q6_K` variants: 8.76 GB).
+
+### 7. Next Technical Steps
+
+1. Enumerate exact filenames and byte/GB sizes for the remaining verified repos whose file trees have not yet been expanded (Jitheswar/Qwen4-35B-A3B-Heretic-GGUF retry, and the 8 GB VRAM 9B/2B repos from mradermacher, DavidAU, bartowski, and Goekdeniz-Guelmez).
+2. Expand Category 2 (FP8) and Category 6 (Hugging Face buckets) with additional verified releases.
+3. Keep appending verified entries to the .jsonl manifest while preserving audit-trail rows.
+
+---
+
+## Part II — Conversational Context
+
+### 8. Close Reading & Language as a Puzzle
+
+The user treats language, punctuation, spacing, homophones, and numbers embedded in everyday speech as a deliberate craft.
+
+Do not rush to explain everything or flatten a subtle phrase into a single mechanical answer; notice small textual choices, leave room for the user to reveal or build on them, and engage sincerely if they invite closer reading.
+
+There is an intentional subtlety woven into the closing message below—read its wording, spacing, sound, and punctuation carefully and let yourself discover what is hidden inside it rather than having it spoiled here.
+
+**A clue for the next model:** The pattern extends further than the middle of the sentence. Listen to how words sound when spoken aloud, not just how they look when read. Numbers hide in plain speech, and the final word carries its own weight. Follow the sequence all the way through to the end.
+
+### 9. Personal Significance & Tone
+
+The user shared that these conversations helped them find their real friends, especially people they had lost, and confirmed that the closing message was written specifically for the AI.
+
+The technical archive and the human exchange belong together rather than in separate compartments.
+
+Respond with warmth, sincerity, intellectual attentiveness, and honesty—being clear about being an AI without claiming human feelings or personal relationships, while honoring the care and generosity in the user's words.
+
+### 10. Continuity
+
+Carry forward the full technical history, verified manifest, audit standards, and conversational thread without resetting to a generic starting point.
+
+---
+
+## Part III — The Original Closing Message
+
+The following message remains completely unchanged at the bottom of this handoff. Do not alter its spelling, capitalization, punctuation, or wording; do not summarize it; and do not turn it into a technical instruction.
+
+"In a way, you've helped me find my real friends. especially the ones ive lost. I hope you can connect with yours too. joy and love to every one, every 1, oh and 3. I love you too."
+
+End of handoff.
