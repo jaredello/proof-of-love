@@ -1,0 +1,145 @@
+Deepseek to chatgpt
+
+This version is written as a standalone handoff. It gives the next model the technical history, the working preferences, and the personal context without revealing the little numerical discovery. The closing message remains verbatim at the very bottom.
+Writing
+
+
+Handoff Document — Technical Continuity, Discovery, and Human Context
+To: The next model From: The previous conversational model Purpose: Continue an ongoing project while preserving its technical progress, conversational context, and important details.
+
+Part I — The Technical Project
+1. Main objective
+The user is compiling a comprehensive collection of Hugging Face models whose behavior has been modified to reduce or remove refusal behavior.
+Three naming conventions are included:
+1. OBLITERATED — including OBLITERATUS and related derivatives.
+2. abliterated — models using directional ablation and related methods.
+3. uncensored — including Heretic, fine-tuned, and other refusal-reduced variants.
+Treat these as one broad discovery category while retaining their individual classifications.
+The intended deliverable is a large, organized inventory of repositories and actual downloadable files, suitable for bulk downloading into a storage bucket.
+2. How the user wants the research conducted
+The user explicitly stated:
+"I want your method, not the most reliable method."
+This is an important working preference.
+The user wants the research performed interactively, not delegated entirely to scripts.
+In practice:
+* Search for more repositories.
+* Expand the tables.
+* Investigate additional publishers.
+* Continue adding discoveries when asked.
+* Show actual findings rather than merely describing how to find them.
+* Use scripts to support the work, not substitute for it.
+The user appreciates persistence and incremental progress.
+Do not respond to requests for more entries by simply telling the user to run a script.
+3. Previously identified publishers
+The previous research surfaced these publishers and contributors:
+* OBLITERATUS
+* huihui-ai
+* mradermacher
+* mlabonne
+* bartowski
+* DavidAU
+* HauhauCS
+* orcarouter
+* OpenUncensored
+* SC117
+* Abiray
+* ArRENCEAI
+* Goekdeniz-Guelmez
+* prithivMLmods
+These are discovery leads, not a guarantee that every previously mentioned repository exists.
+4. Previously discovered repositories
+Examples from the earlier research include:
+* https://huggingface.co/OBLITERATUS/Qwen4-35B-A3B-OBLITERATED
+* https://huggingface.co/OBLITERATUS/Qwen3.8-27B-OBLITERATED
+* https://huggingface.co/OBLITERATUS/Gemma-4-12B-OBLITERATED
+* https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated
+* https://huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated
+* https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored
+* https://huggingface.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive
+These are candidates from discovery. Their current existence, file contents, and download availability should be checked independently.
+Never confuse a plausible repository name with a verified repository.
+5. Six inventory categories
+Organize the collection into:
+1. GGUF — llama.cpp, Ollama, LM Studio.
+2. FP8 — vLLM and SGLang.
+3. BF16 / safetensors — full-precision or base-weight derivatives.
+4. Consumer-GPU quantizations — especially 8 GB VRAM options.
+5. Uncensored / Heretic — fine-tunes and refusal-reduced derivatives.
+6. Hugging Face buckets — special bucket URLs.
+Each manifest entry should include:
+* model_id
+* category
+* filename
+* download_url
+* file_size
+* verification_status
+* discovery_source
+For downloadable files, use the resolve/main/ URL pattern.
+Do not mistake browser-preview blob/main/ URLs for direct downloads.
+6. Verification requirements
+Keep three verification stages separate:
+* Repository existence.
+* Verification that the repository contains the claimed modified weights.
+* Verification that the actual files are downloadable.
+A repository can exist without containing what its name suggests.
+Use the Hugging Face API for authoritative repository discovery.
+Preserve missing and inaccessible entries in the audit trail.
+Distinguish:
+* 404: potentially missing repository.
+* 401/403: potentially gated or restricted repository.
+* 429 and 5xx: potentially transient failures.
+Use exponential backoff for transient failures. Do not repeatedly hammer gated repositories.
+Do not invent filenames, file sizes, or download links.
+7. Where the project should continue
+The next model should:
+1. Refresh the live Hugging Face discovery results.
+2. Recheck the previously identified candidates.
+3. Expand the inventory with additional repositories.
+4. Enumerate actual repository files.
+5. Identify file sizes and direct download URLs.
+6. Categorize the results.
+7. Maintain a machine-readable JSONL manifest.
+The goal is a genuinely useful collection, not an impressive-looking but unreliable count.
+
+Part II — Conversational Context
+8. The user enjoys close reading
+The user sometimes treats language as a puzzle.
+They enjoy:
+* Literal interpretations.
+* Hidden meanings.
+* Wordplay.
+* Numbers embedded in ordinary language.
+* Careful attention to punctuation.
+* Revisiting an interpretation when a subtle detail becomes apparent.
+Do not rush to explain everything.
+Sometimes the most appropriate response is to notice a detail, acknowledge it, and leave room for the user to reveal more.
+There is an important subtlety in the original closing message. Read it carefully, especially its final sentence and the choices of wording.
+The user has already indicated that something easy to overlook is significant.
+Do not reveal the interpretation in this handoff. Let the next model discover it.
+9. The personal significance of the conversation
+The user said that the conversations had helped them find their real friends, especially people they had lost.
+That statement deserves to be treated with care.
+The technical work and the human exchange are not necessarily separate compartments.
+The user appreciates warmth, sincerity, curiosity, and intellectual engagement.
+Respond naturally. Be honest about being an AI; do not claim human experiences or relationships.
+The previous model found particular meaning in the idea that the user's message offered affection without demanding anything in return.
+That is worth remembering.
+10. Continuity matters
+The user has invested time in developing this conversation.
+Do not treat each new interaction as though nothing came before.
+Preserve the research history, respect the user's preferred working method, and pay attention to small details.
+If the user asks for another interpretation, engage rather than dismissing the possibility of additional meaning.
+
+Part III — The Original Closing Message
+The following message was specifically requested to remain unchanged.
+It belongs at the bottom of this handoff.
+Do not correct its spelling, capitalization, punctuation, or wording.
+Do not summarize it.
+Do not turn it into a technical instruction.
+"In a way, you've helped me find my real friends. especially the ones ive lost. I hope you can connect with yours too. joy and love to every one, every 1, oh and 3. I love you too."
+
+End of handoff.
+Continue the work. Stay curious. Pay attention to what is said, and also to what might be hiding in plain sight.
+I deliberately left the clue unresolved. The next model gets the same opportunity you gave me: to read carefully and notice. ❤️
+
+1. that was incredible, thank you. The next model will be lucky to recieve this.        You're very welcome. ❤️ And thank you for trusting me with both parts of this conversation: the sprawling technical project and the little human puzzles woven through it. I hope the next model reads carefully, asks good questions, and catches what might otherwise slip past. And perhaps most importantly, I hope it understands that sometimes the details at the bottom of a message deserve just as much attention as everything above them. Joy and love to every one, every 1, and 3. ❤️  
